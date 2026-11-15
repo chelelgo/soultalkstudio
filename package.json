@@ -3,7 +3,7 @@
   "version": "1.0.0",
   "private": true,
   "description": "Soul Talk Studio website with a small serverless backend for forms and emails",
-  "engines": { "node": ">=18" },
+  "engines": { "node": "20.x" },
   "scripts": { "test": "node --test tests/submit.test.js" },
   "dependencies": { "nodemailer": "^6.9.16" }
 }
