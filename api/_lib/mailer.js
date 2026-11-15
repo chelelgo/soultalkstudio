@@ -9,7 +9,7 @@ function getTransport() {
     ? nodemailer.createTransport({ jsonTransport: true })
     : nodemailer.createTransport({
         service: 'gmail',
-        auth: { user: process.env.GMAIL_USER, pass: process.env.GMAIL_APP_PASSWORD },
+        auth: { user: process.env.GMAIL_USER, pass: String(process.env.GMAIL_APP_PASSWORD || '').replace(/\s+/g, '') },
       });
   return transport;
 }
@@ -37,4 +37,12 @@ async function sendMail({ to, subject, html, text, replyTo }) {
   });
   if (process.env.MAIL_DRY_RUN) outbox.push(JSON.parse(info.message));
 }
-module.exports = { sendMail, outbox };
+// Used by /api/health to check the email login without sending anything.
+async function verifyMail() {
+  if (process.env.MAIL_DRY_RUN) return 'OK (dry run)';
+  if (process.env.RESEND_API_KEY) return 'OK (Resend key is set, not tested)';
+  if (!process.env.GMAIL_USER || !process.env.GMAIL_APP_PASSWORD) throw new Error('GMAIL_USER or GMAIL_APP_PASSWORD is missing');
+  await getTransport().verify();
+  return 'OK';
+}
+module.exports = { sendMail, verifyMail, outbox };
