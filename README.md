@@ -12,8 +12,10 @@ css/styles.css        Brand styles (black, white and pink) and component classes
 js/app.js             All pages, routing, ticketing, checkout, merch cart, forms
 api/submit.js         Serverless function: saves form data and sends emails
 api/_lib/             Helpers (validation, database, email, email templates)
-supabase/schema.sql   Database table (run once in Supabase)
-BACKEND.md            Step-by-step backend setup
+supabase/schema.sql   Forms table (run once in Supabase)
+supabase/payments.sql Orders and tickets tables (run once, after schema.sql)
+BACKEND.md            Step-by-step backend setup (database, forms, emails)
+MPESA.md              M-Pesa Till setup (sandbox, then Go Live)
 .env.example          Settings to add in Vercel
 tests/                Automated backend tests
 assets/images/        Event photos, blog images and merchandise mockups
@@ -42,7 +44,7 @@ An internet connection is needed for the Tailwind CDN and Google Fonts.
 - Navigation uses hash routes (`#home`, `#events`, `#blog`, `#post-0`, `#member`, `#merch`, ...). No server is needed.
 - Tickets are still saved only in the visitor's browser (`localStorage`) until real ticketing is built.
 - Forms (Contact, Be a Member, Sponsor, Programs and the footer newsletter) are saved in a database and trigger emails. See **BACKEND.md** for the setup.
-- Ticket purchases, M-Pesa and card payments, merchandise and donations are still **simulated**. To accept real payments, connect Safaricom Daraja and Paystack through a backend.
+- Ticket payments use M-Pesa Express (Safaricom Daraja). See **MPESA.md**. Donations, merchandise and card payments are still **simulated**. To accept real payments, connect Safaricom Daraja and Paystack through a backend.
 
 ## Things to update
 
