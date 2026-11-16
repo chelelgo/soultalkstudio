@@ -2,6 +2,7 @@
 // Open https://YOUR-SITE/api/health in a browser to see whether the backend settings work.
 // It shows which settings exist (never their values) and tests the database and email logins.
 const mailer = require('./_lib/mailer');
+const daraja = require('./_lib/daraja');
 
 module.exports = async (req, res) => {
   res.setHeader('Cache-Control', 'no-store');
@@ -16,6 +17,7 @@ module.exports = async (req, res) => {
     },
     database: '',
     email: '',
+    payments: '',
   };
   try {
     const url = process.env.SUPABASE_URL;
@@ -38,6 +40,16 @@ module.exports = async (req, res) => {
     out.email = await mailer.verifyMail();
   } catch (e) {
     out.email = 'FAILED: ' + e.message;
+  }
+  try {
+    if (!process.env.MPESA_CONSUMER_KEY) out.payments = 'Not set up yet (MPESA_ settings missing)';
+    else {
+      const missing = ['MPESA_CONSUMER_SECRET', 'MPESA_SHORTCODE', 'MPESA_PASSKEY', 'MPESA_CALLBACK_SECRET', 'SITE_URL'].filter((k) => !process.env[k]);
+      if (missing.length) out.payments = 'FAILED: missing ' + missing.join(', ');
+      else { await daraja.token(); out.payments = 'OK (' + daraja.mode() + ' keys accepted by Safaricom)'; }
+    }
+  } catch (e) {
+    out.payments = 'FAILED: ' + e.message;
   }
   out.ready = out.database === 'OK' && out.email.startsWith('OK');
   res.status(200).json(out);
