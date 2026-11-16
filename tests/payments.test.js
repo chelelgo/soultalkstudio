@@ -9,7 +9,7 @@ const test = require('node:test');
 const assert = require('node:assert');
 const crypto = require('crypto');
 const checkout = require('../api/checkout');
-const callback = require('../api/mpesa-callback');
+const callback = require('../api/payment-callback');
 const status = require('../api/payment-status');
 const mailer = require('../api/_lib/mailer');
 
@@ -63,7 +63,7 @@ test('paid order: server sets the price, sends the STK push, ticket only after c
   assert.strictEqual(stk[0].Amount, 2000); // client "amount: 1" is ignored
   assert.strictEqual(stk[0].PartyA, '254712345678');
   assert.strictEqual(stk[0].TransactionType, 'CustomerPayBillOnline');
-  assert.ok(stk[0].CallBackURL.startsWith('https://soultalk.example/api/mpesa-callback?k=topsecret'));
+  assert.ok(stk[0].CallBackURL.startsWith('https://soultalk.example/api/payment-callback?k=topsecret'));
   assert.strictEqual((await poll(r.body.order_id, r.body.token)).body.status, 'pending');
   assert.strictEqual((await poll(r.body.order_id, 'wrong')).code, 404);
   assert.strictEqual(mailer.outbox.length, 0);
