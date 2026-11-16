@@ -6,7 +6,7 @@ How it works:
 
 1. The site sends the chosen tickets to `/api/checkout`. The server works out the price itself, so it cannot be changed from the browser.
 2. The server asks Safaricom to send the prompt. The order is saved as `pending`.
-3. Safaricom sends the result to `/api/mpesa-callback`. If it is a success and the amount matches, the order becomes `paid`, the ticket is created, and the attendee and organiser are emailed.
+3. Safaricom sends the result to `/api/payment-callback`. If it is a success and the amount matches, the order becomes `paid`, the ticket is created, and the attendee and organiser are emailed.
 4. The site checks `/api/payment-status` every 3 seconds. If the callback is late, the server asks Safaricom directly.
 
 Free RSVPs skip the payment and create the ticket straight away. Card payments are not available for tickets yet.
