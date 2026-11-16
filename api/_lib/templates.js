@@ -51,4 +51,35 @@ function orgEmail(s) {
     html, text, replyTo: s.email,
   };
 }
-module.exports = { confirmationEmail, orgEmail, esc };
+
+function kv(pairs) {
+  return '<table style="width:100%;border-collapse:collapse;font-size:14px">' + pairs.filter((x) => x[1]).map(([k, v]) =>
+    '<tr><td style="padding:8px 10px;border-bottom:1px solid #eee;color:#666;width:34%;vertical-align:top">' + esc(k) +
+    '</td><td style="padding:8px 10px;border-bottom:1px solid #eee">' + esc(v) + '</td></tr>').join('') + '</table>';
+}
+const when = (d) => { try { return new Date(d + '+03:00').toLocaleString('en-KE', { dateStyle: 'full', timeStyle: 'short', timeZone: 'Africa/Nairobi' }); } catch (e) { return d; } };
+const kes = (n) => (n ? 'KES ' + Number(n).toLocaleString('en-KE') : 'Free');
+
+function ticketEmail(t, order) {
+  const first = esc((t.attendee_name || '').split(' ')[0]);
+  const html = layout('Your ticket is confirmed 🎟️',
+    '<p style="font-size:15px;line-height:1.6">Hi' + (first ? ' ' + first : '') + ', you are in! Show this ticket ID at the door.</p>' +
+    '<div style="background:#0a0a0a;border-radius:16px;padding:18px;text-align:center;margin:16px 0"><div style="font-size:11px;letter-spacing:3px;color:#ec4899">TICKET ID</div><div style="font-size:28px;font-weight:800;letter-spacing:2px;color:#fff">' + esc(t.id) + '</div></div>' +
+    kv([['Event', t.event_title], ['When', when(t.event_date)], ['Where', t.venue], ['Tickets', t.tier], ['Amount paid', kes(t.amount)], ['M-Pesa receipt', order && order.mpesa_receipt]]));
+  const text = 'Your ticket is confirmed.\nTicket ID: ' + t.id + '\n' + t.event_title + '\n' + when(t.event_date) + '\n' + (t.venue || '') + '\nTickets: ' + t.tier + '\nAmount: ' + kes(t.amount);
+  return { to: t.attendee_email, subject: 'Your Soul Talk ticket ' + t.id, html, text };
+}
+function ticketOrgEmail(t, order) {
+  const html = layout('New ticket order',
+    '<p style="font-size:14px;color:#444;margin:0 0 14px">Reply to this email to contact the attendee.</p>' +
+    kv([['Ticket ID', t.id], ['Event', t.event_title], ['Tickets', t.tier], ['Amount', kes(t.amount)], ['M-Pesa receipt', order && order.mpesa_receipt], ['Name', t.attendee_name], ['Email', t.attendee_email], ['Phone', t.attendee_phone], ['Why they are coming', order && order.attendee && order.attendee.why]]));
+  return {
+    to: process.env.ORG_NOTIFY_EMAIL || process.env.GMAIL_USER,
+    subject: '[Soul Talk] New ticket ' + t.id + ': ' + oneLine(t.attendee_name),
+    html, text: 'New ticket order ' + t.id + ' - ' + t.tier + ' - ' + kes(t.amount), replyTo: t.attendee_email,
+  };
+}
+function alertEmail(subject, lines) {
+  return { to: process.env.ORG_NOTIFY_EMAIL || process.env.GMAIL_USER, subject: '[Soul Talk] ' + subject, html: layout(esc(subject), '<p style="font-size:14px;line-height:1.6">' + lines.map(esc).join('<br>') + '</p>'), text: subject + '\n' + lines.join('\n') };
+}
+module.exports = { confirmationEmail, orgEmail, ticketEmail, ticketOrgEmail, alertEmail, esc };
