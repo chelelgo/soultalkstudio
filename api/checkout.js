@@ -58,7 +58,7 @@ module.exports = async (req, res) => {
     try {
       const stk = await daraja.stkPush({
         amount, phone, reference: 'SoulTalk', desc: 'Soul Talk',
-        callbackUrl: site.replace(/\/$/, '') + '/api/mpesa-callback?k=' + encodeURIComponent(process.env.MPESA_CALLBACK_SECRET),
+        callbackUrl: site.replace(/\/$/, '') + '/api/payment-callback?k=' + encodeURIComponent(process.env.MPESA_CALLBACK_SECRET),
       });
       await db.update('orders', 'id=eq.' + order.id, { checkout_request_id: stk.checkoutRequestId, merchant_request_id: stk.merchantRequestId });
     } catch (e) {
