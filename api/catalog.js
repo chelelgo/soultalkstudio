@@ -4,5 +4,5 @@
 const EVENTS = {
   3: { title: 'Soul Talk Edition 03: Healing Out Loud', venue: 'Nairobi, Kenya', date: '2026-12-12T15:00', cap: 80 },
 };
-const TIERS = { 'Early Bird': 1000, 'Standard Seat': 1500, 'Sponsor-a-Seat': 2000, 'Free Community Pass': 0 };
+const TIERS = { 'Advance ticket': 1000, 'Sponsor-a-Seat': 800, 'Community Pass': 250 };
 module.exports = { EVENTS, TIERS };
