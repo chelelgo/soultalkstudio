@@ -605,7 +605,7 @@ function donate() {
   let a = window.DA ?? -1;
   if (a == 0) a = +$("#ca").value;
   if (!(a >= 50)) {
-    $("#de").textContent = "Choose or enter an amount (min KES 50).";
+    $("#de").textContent = "Choose or enter an amount (min KES 1).";
     return;
   }
   donorForm(Math.floor(a));
@@ -750,10 +750,9 @@ function receipt(t, l) {
 }
 /* ticket checkout */
 const tiers = (e) => [
-  ["Early Bird", 1000],
-  ["Standard Seat", 1500],
-  ["Sponsor-a-Seat", 2000],
-  ["Free Community Pass", 0],
+  ["Advance ticket", 500],
+  ["Sponsor-a-Seat", 800],
+  ["Community Pass", 250],
 ];
 const cT = () => tiers().reduce((s, t) => s + t[1] * (co.q[t[0]] || 0), 0),
   cQ = () => Object.values(co.q).reduce((a, b) => a + b, 0);
