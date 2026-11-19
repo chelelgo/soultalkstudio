@@ -118,11 +118,11 @@ const EV = [
     id: 3,
     up: 1,
     title: "Soul Talk Edition 03: Healing Out Loud",
-    date: "2026-12-12T11:00",
+    date: "2026-12-12T1:00",
     venue: "Nairobi, Kenya",
     cap: 80,
     booked: 31,
-    price: 500,
+    price: 1000,
     desc: "Our next ticketed gathering: honest conversations, peer circles and community. Date and venue are placeholders until confirmed.",
   },
   {
@@ -182,7 +182,6 @@ const NAV = [
     ["programs", "Our Programs"],
     ["blog", "Blog"],
     ["gi", "Get Involved"],
-    ["member", "Be a Member"],
     ["contact", "Contact"],
   ],
   GI = [
@@ -317,6 +316,35 @@ const accHTML = () =>
 const evCard = (e) =>
   `<article class="card p-4 flex flex-col"><div class="zm rounded-2xl h-44">${ph("ev" + e.id, e.up ? "Edition 03 · Tickets open" : e.venue)}</div><div class="flex gap-2 mt-4"><span class="pill ${e.up ? "" : "k"}">${e.up ? "Upcoming" : "Past edition"}</span><span class="pill">${fmt(e.date)}</span></div><h3 class="text-lg mt-3 leading-snug">${e.title}</h3><p class="text-sm mut mt-1">📍 ${e.venue}</p><p class="text-sm mut mt-2 flex-1">${e.desc}</p><div class="flex gap-2 mt-4"><button class="btn bo flex-1" onclick="detail(${e.id})">${e.up ? "Event Details" : "View Recap"}</button>${e.up ? `<button class="btn bp flex-1" onclick="checkout(${e.id})">Get Tickets</button>` : ""}</div></article>`;
 /* pages */
+
+/* Home page sections that link to the other pages */
+function homeAbout() {
+  return `<section class="py-16 sm:py-20" style="background:#FAFAFA"><div class="wrap grid lg:grid-cols-2 gap-10 items-center"><div class="rounded-3xl overflow-hidden zm h-72 sm:h-96">${ph("about", "Soul Talk community")}</div><div><span class="pill">About us</span><h2 class="text-3xl sm:text-5xl mt-4">Why Soul Talk exists</h2><p class="mut mt-4 text-lg">Mental health stigma keeps too many Kenyans silent. Soul Talk breaks it with warmth, peer connection and real-life community, not sterile clinical settings.</p><div class="flex flex-wrap gap-3 mt-7"><a href="#about" class="btn bp">Read our story</a><a href="#programs" class="btn bo">Our programs</a></div></div></div></section>`;
+}
+function homeInvolved() {
+  return S(
+    1,
+    T("Get involved", "Help us keep safe spaces open to everyone.", 1) +
+      `<div class="grid md:grid-cols-2 gap-5 mt-8"><div class="dk p-7"><div class="text-3xl">🤝</div><h3 class="text-2xl mt-4">Sponsor an event</h3><p class="mut mt-2">Put your brand behind real conversations and help fund free community seats.</p><a href="#sponsor" class="btn bp mt-6">Sponsor an Event</a></div><div class="dk p-7"><div class="text-3xl">💖</div><h3 class="text-2xl mt-4">Donate</h3><p class="mut mt-2">Every gift funds free seats, safe-space materials and mental health outreach.</p><a href="#donate" class="btn bw mt-6">Donate</a></div></div>`,
+  );
+}
+function homeMerch() {
+  const items = [
+    ["Soul Talk Studio Tee", "KES 1,200"],
+    ["Soul Talk Studio Hoodie", "KES 2,500"],
+    ["Soul Talk Studio Tote", "KES 700"],
+    ["Soul Talk Trucker Cap", "KES 800"],
+  ];
+  return S(
+    0,
+    `<div class="flex flex-wrap items-end justify-between gap-4"><div>${T("Buy merchandise", "Wear the conversation.")}</div><a href="#merch" class="btn bp">Shop merchandise</a></div><div class="grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5 mt-8">${items
+      .map(
+        (p, i) =>
+          `<a href="#merch" class="card p-3 block"><div class="rounded-2xl overflow-hidden zm" style="aspect-ratio:4/5;background:#eee">${ph("m" + i, p[0])}</div><div class="mt-3 text-sm font-bold leading-snug">${p[0]}</div><div class="text-sm mut">${p[1]}</div></a>`,
+      )
+      .join("")}</div>`,
+  );
+}
 const P = {
   home: () =>
     `<section class="wrap py-14 grid lg:grid-cols-2 gap-10 items-center"><div><h1 class="text-[clamp(1.55rem,7.6vw,2.2rem)] sm:text-6xl lg:text-7xl leading-[1.04]">Creating safe spaces for <span style="color:var(--pk)">meaningful</span> conversations.</h1><p class="mut text-lg mt-5 max-w-lg">Honest dialogue, peer support, and unforgettable community gatherings across Kenya—where everyone can simply be themselves.</p><div class="flex flex-wrap gap-3 mt-7"><a href="#events" class="btn bp">Explore Events</a><a href="#sponsor" class="btn bo">Get Involved</a></div></div>
@@ -335,11 +363,14 @@ const P = {
         )
         .join("")}</div>`,
     ) +
+    homeAbout() +
     S(
       0,
       T("Editions", "Recaps from where we’ve been, and where we’re headed.") +
         `<div class="grid md:grid-cols-3 gap-5 mt-8">${EV.map(evCard).join("")}</div>`,
     ) +
+    homeInvolved() +
+    homeMerch() +
     S(
       1,
       `<div class="grid lg:grid-cols-2 gap-10"><div>${T("Community agreements", "So you feel safe before you arrive.", 1)}<div class="grid gap-3 mt-6">${accHTML()}</div></div><div>${T("Voices", "", 1)}<div class="grid gap-4 mt-6">${["“I said ‘I’m not okay’ out loud and nobody flinched.” — Brian", "“I came for the picnic. I stayed for the people.” — Wanjiru", "“Soul Arena made me feel less alone.” — Anonymous"].map((q) => `<div class="dk p-5 text-sm">${q}</div>`).join("")}</div></div></div>`,
@@ -474,7 +505,7 @@ const P = {
   donate: () =>
     S(
       0,
-      `<div class="grid lg:grid-cols-2 gap-10"><div>${T("Donate", "Your gift funds free community seats, safe-space materials and mental health outreach.")}</div><div class="card p-6"><div id="am" class="grid grid-cols-2 gap-2">${[500, 1000, 2500, 5000].map((a) => `<button class="btn bo" onclick="pick(${a},this)">KES ${a.toLocaleString()}</button>`).join("")}<button class="btn bo col-span-2" onclick="pick(0,this)">Custom Amount</button></div><input id="ca" type="number" min="1" class="inp mt-3 hidden" placeholder="Enter amount in KES"><p id="de" class="err mt-2"></p><button class="btn bp w-full mt-4" onclick="donate()">Donate with M-Pesa</button></div></div>`,
+      `<div class="grid lg:grid-cols-2 gap-10"><div>${T("Donate", "Your gift funds free community seats, safe-space materials and mental health outreach.")}</div><div class="card p-6"><div id="am" class="grid grid-cols-2 gap-2">${[500, 1000, 2500, 5000].map((a) => `<button class="btn bo" onclick="pick(${a},this)">KES ${a.toLocaleString()}</button>`).join("")}<button class="btn bo col-span-2" onclick="pick(0,this)">Custom Amount</button></div><input id="ca" type="number" min="50" class="inp mt-3 hidden" placeholder="Enter amount in KES"><p id="de" class="err mt-2"></p><button class="btn bp w-full mt-4" onclick="donate()">Donate with M-Pesa</button></div></div>`,
     ),
   merch: () =>
     S(
