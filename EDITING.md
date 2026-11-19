@@ -29,6 +29,9 @@ Search (Ctrl + F) for the name in the left column.
 | Top menu names | `const NAV` |
 | Home page words (headline, stats, voices) | `home:` |
 | "Be a Member" page and its perks | `member:` |
+| Home page "About us" block | `function homeAbout` |
+| Home page "Get involved" block | `function homeInvolved` |
+| Home page "Buy merchandise" block (names and prices shown on the home page) | `function homeMerch` |
 | About Us words | `about:` |
 | Events: titles, dates, venues, descriptions | `const EV` |
 | Event activity list (Games, Karaoke...) | `const ACT` |
