@@ -118,24 +118,24 @@ const EV = [
     id: 3,
     up: 1,
     title: "Soul Talk Edition 03: Healing Out Loud",
-    date: "2026-12-12T15:00",
+    date: "2026-12-12T11:00",
     venue: "Nairobi, Kenya",
     cap: 80,
     booked: 31,
-    price: 1000,
+    price: 500,
     desc: "Our next ticketed gathering: honest conversations, peer circles and community. Date and venue are placeholders until confirmed.",
   },
   {
     id: 2,
     title: "Edition 02 — Suicide Prevention Among Us",
-    date: "2026-10-03T14:00",
+    date: "2026-10-03T1:00",
     venue: "Mamba Village, Nairobi",
     desc: "A deeply moving community gathering centred on open conversation, hope, solidarity and breaking the silence around suicide prevention.",
   },
   {
     id: 1,
     title: "Edition 01 — The Soul Talk Picnic",
-    date: "2026-09-18T14:00",
+    date: "2026-09-18T1:00",
     venue: "Uhuru Park, Nairobi",
     desc: "More than a picnic: a beautiful day of connection, conversations, laughter, and creating a space where everyone could simply be themselves.",
   },
@@ -445,11 +445,11 @@ const P = {
       0,
       T("Sponsor an Event", "Partner with us to put your brand behind real conversations and free community seats.") +
         `<div class="grid md:grid-cols-3 gap-5 mt-8">${[
-          ["Community Ally", "KES 25,000", "Logo on event page & socials; 5 free community seats funded."],
-          ["Soul Arena Sponsor", "KES 75,000", "Naming of the Soul Arena segment; stage mentions; 20 seats funded."],
+          ["Community Ally", "KES 5,000", "Logo on event page & socials; 5 free community seats funded."],
+          ["Soul Arena Sponsor", "KES 15,000", "Naming of the Soul Arena segment; stage mentions; 20 seats funded."],
           [
             "Headline Edition Partner",
-            "KES 150,000",
+            "KES 30,000",
             "Headline billing, activation space, impact report; 50 seats funded.",
           ],
         ]
@@ -474,17 +474,17 @@ const P = {
   donate: () =>
     S(
       0,
-      `<div class="grid lg:grid-cols-2 gap-10"><div>${T("Donate", "Your gift funds free community seats, safe-space materials and mental health outreach.")}</div><div class="card p-6"><div id="am" class="grid grid-cols-2 gap-2">${[500, 1000, 2500, 5000].map((a) => `<button class="btn bo" onclick="pick(${a},this)">KES ${a.toLocaleString()}</button>`).join("")}<button class="btn bo col-span-2" onclick="pick(0,this)">Custom Amount</button></div><input id="ca" type="number" min="50" class="inp mt-3 hidden" placeholder="Enter amount in KES"><p id="de" class="err mt-2"></p><button class="btn bp w-full mt-4" onclick="donate()">Donate with M-Pesa</button></div></div>`,
+      `<div class="grid lg:grid-cols-2 gap-10"><div>${T("Donate", "Your gift funds free community seats, safe-space materials and mental health outreach.")}</div><div class="card p-6"><div id="am" class="grid grid-cols-2 gap-2">${[500, 1000, 2500, 5000].map((a) => `<button class="btn bo" onclick="pick(${a},this)">KES ${a.toLocaleString()}</button>`).join("")}<button class="btn bo col-span-2" onclick="pick(0,this)">Custom Amount</button></div><input id="ca" type="number" min="1" class="inp mt-3 hidden" placeholder="Enter amount in KES"><p id="de" class="err mt-2"></p><button class="btn bp w-full mt-4" onclick="donate()">Donate with M-Pesa</button></div></div>`,
     ),
   merch: () =>
     S(
       0,
       T("Merchandise", "Wear the conversation.") +
         `<button class="btn bk mt-4" onclick="cartView()">🛍 Cart (<span id="cc">0</span>)</button><div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-5 mt-8">${[
-          ["“Safe Space” Heavyweight Oversized Tee (Black / White)", 2200, "👕", 1],
-          ["“Meaningful Conversations” Embroidered Hoodie (Black, Pink Puff Print)", 3800, "🧥", 1],
-          ["“Come As You Are” Canvas Tote Bag", 1200, "👜", 0],
-          ["Soul Talk Trucker Cap (Black, One Size)", 1500, "🧢", 0],
+          ["“Soul Talk Studio” Heavyweight Oversized Tee (Black / White)", 1200, "👕", 1],
+          ["“Soul Talk Studio” Embroidered Hoodie (Black, Pink Puff Print)", 2500, "🧥", 1],
+          ["“Soul Talk Studio” Canvas Tote Bag", 700, "👜", 0],
+          ["Soul Talk Trucker Cap (Black, One Size)", 800, "🧢", 0],
         ]
           .map(
             (p, i) =>
