@@ -604,7 +604,7 @@ function pick(a, b) {
 function donate() {
   let a = window.DA ?? -1;
   if (a == 0) a = +$("#ca").value;
-  if (!(a >= 50)) {
+  if (!(a >= 1)) {
     $("#de").textContent = "Choose or enter an amount (min KES 1).";
     return;
   }
