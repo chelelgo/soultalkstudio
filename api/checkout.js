@@ -49,23 +49,12 @@ module.exports = async (req, res) => {
 
     const phone = daraja.msisdn(b.pay_phone);
     if (!phone) return res.status(400).json({ ok: false, error: 'Please enter a valid Safaricom number, for example 0712345678.' });
-    if (!process.env.MPESA_CONSUMER_KEY || !process.env.MPESA_CONSUMER_SECRET || !process.env.MPESA_SHORTCODE || !process.env.MPESA_PASSKEY || !process.env.MPESA_CALLBACK_SECRET) {
+    if (!orders.mpesaConfigured()) {
       console.error('M-Pesa is not configured');
       return res.status(503).json({ ok: false, error: 'Payments are not available right now. Please try again later or contact us on WhatsApp +254 748 432360.' });
     }
     const order = await db.insert('orders', { ...base, pay_phone: phone, status: 'pending' });
-    const site = process.env.SITE_URL || 'https://' + req.headers.host;
-    try {
-      const stk = await daraja.stkPush({
-        amount, phone, reference: 'SoulTalk', desc: 'Soul Talk',
-        callbackUrl: site.replace(/\/$/, '') + '/api/payment-callback?k=' + encodeURIComponent(process.env.MPESA_CALLBACK_SECRET),
-      });
-      await db.update('orders', 'id=eq.' + order.id, { checkout_request_id: stk.checkoutRequestId, merchant_request_id: stk.merchantRequestId });
-    } catch (e) {
-      console.error('STK push error:', e.message);
-      await orders.markUnpaid(order, 'failed', null, e.message.slice(0, 200));
-      return res.status(502).json({ ok: false, error: 'We could not send the M-Pesa prompt. Please check your number and try again.' });
-    }
+    if (!(await orders.startMpesa(order, phone, req, 'SoulTalk'))) return res.status(502).json({ ok: false, error: 'We could not send the M-Pesa prompt. Please check your number and try again.' });
     return res.status(200).json({ ok: true, status: 'pending', order_id: order.id, token: order.poll_token });
   } catch (e) {
     console.error('Checkout error:', e.message);
