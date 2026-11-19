@@ -28,8 +28,11 @@ module.exports = async (req, res) => {
       order = (await db.select('orders', 'id=eq.' + id))[0];
     }
     if (order.status === 'paid') {
+      if (order.kind === 'donation' || order.kind === 'merch') {
+        return res.status(200).json({ ok: true, status: 'paid', kind: order.kind, ref: orders.refOf(order), amount: order.amount, receipt: order.mpesa_receipt });
+      }
       const t = (await db.select('tickets', 'order_id=eq.' + id))[0];
-      return res.status(200).json({ ok: true, status: 'paid', ticket: t ? orders.publicTicket(t) : null });
+      return res.status(200).json({ ok: true, status: 'paid', kind: 'tickets', ticket: t ? orders.publicTicket(t) : null });
     }
     if (order.status === 'pending') return res.status(200).json({ ok: true, status: 'pending' });
     return res.status(200).json({ ok: true, status: order.status, message: order.status === 'expired' ? 'We did not receive a payment confirmation. If money left your M-Pesa, please contact us on WhatsApp +254 748 432360 with your M-Pesa message.' : daraja.reason(order.result_code) });
