@@ -4,7 +4,7 @@
 const EVENTS = {
   3: { title: 'Soul Talk Edition 03: Healing Out Loud', venue: 'Nairobi, Kenya', date: '2026-12-12T15:00', cap: 300 },
 };
-const TIERS = { 'Advance': 500, 'Sponsor-a-Seat': 800, 'Community Pass': 250 };
+const TIERS = { 'Advance ticket': 500, 'Sponsor-a-Seat': 800, 'Community Pass': 250 };
 // Merchandise: keep names, prices and sizes in step with the Merchandise page (js/app.js).
 const SIZES = ['S', 'M', 'L', 'XL'];
 const PRODUCTS = {
