@@ -117,3 +117,53 @@ test('rejects bad requests and sold-out events', async () => {
   assert.strictEqual((await order({ 'Early Bird': 10 })).code, 409);
   assert.ok(used > 79);
 });
+
+const donate = require('../api/donate');
+const merch = require('../api/merch');
+
+test('donation: paid after confirmation, receipt to donor and organisation', async () => {
+  mailer.outbox.length = 0;
+  const r = await run(donate, { body: { amount: 500, donor: { name: 'Joy Wanjiku', email: 'joy@example.com' }, pay_phone: '0712345678' } });
+  assert.strictEqual(r.body.status, 'pending');
+  assert.strictEqual(stk[stk.length - 1].Amount, 500);
+  assert.strictEqual((await poll(r.body.order_id, r.body.token)).body.status, 'pending');
+  await run(callback, { query: { k: 'topsecret' }, body: cbBody('ws_CO_' + stk.length, 0, 500, 'DON123') });
+  const p = await poll(r.body.order_id, r.body.token);
+  assert.strictEqual(p.body.status, 'paid');
+  assert.strictEqual(p.body.kind, 'donation');
+  assert.match(p.body.ref, /^SD-/);
+  assert.strictEqual(p.body.receipt, 'DON123');
+  assert.strictEqual(mailer.outbox.length, 2);
+});
+
+test('donation without an email only notifies the organisation; limits are enforced', async () => {
+  mailer.outbox.length = 0;
+  const r = await run(donate, { body: { amount: 100, donor: {}, pay_phone: '0712345678' } });
+  await run(callback, { query: { k: 'topsecret' }, body: cbBody('ws_CO_' + stk.length, 0, 100, 'DON124') });
+  assert.strictEqual((await poll(r.body.order_id, r.body.token)).body.status, 'paid');
+  assert.strictEqual(mailer.outbox.length, 1);
+  assert.strictEqual((await run(donate, { body: { amount: 10, pay_phone: '0712345678' } })).code, 400);
+  assert.strictEqual((await run(donate, { body: { amount: 999999, pay_phone: '0712345678' } })).code, 400);
+});
+
+test('merch: price comes from the server and the order is confirmed by email', async () => {
+  mailer.outbox.length = 0;
+  const body = { items: [{ sku: 'tee', size: 'M', qty: 2, price: 1 }, { sku: 'cap', qty: 1 }], customer: { name: 'Brian Kamau', email: 'brian@example.com', phone: '0722111222', note: 'Westlands, Nairobi' }, pay_phone: '0722111222' };
+  const r = await run(merch, { body });
+  assert.strictEqual(r.body.status, 'pending');
+  assert.strictEqual(stk[stk.length - 1].Amount, 5900); // 2 x 2,200 + 1,500, the client price of 1 is ignored
+  await run(callback, { query: { k: 'topsecret' }, body: cbBody('ws_CO_' + stk.length, 0, 5900, 'MER123') });
+  const p = await poll(r.body.order_id, r.body.token);
+  assert.strictEqual(p.body.kind, 'merch');
+  assert.match(p.body.ref, /^SM-/);
+  assert.strictEqual(mailer.outbox.length, 2);
+  assert.ok(mailer.outbox[0].html.includes('Westlands'));
+});
+
+test('merch: rejects bad carts', async () => {
+  const customer = { name: 'Brian Kamau', email: 'brian@example.com', phone: '0722111222', note: 'Pickup' };
+  assert.strictEqual((await run(merch, { body: { items: [{ sku: 'nope', qty: 1 }], customer, pay_phone: '0722111222' } })).code, 400);
+  assert.strictEqual((await run(merch, { body: { items: [{ sku: 'tee', qty: 1 }], customer, pay_phone: '0722111222' } })).code, 400); // size missing
+  assert.strictEqual((await run(merch, { body: { items: [{ sku: 'tote', qty: 1 }], customer: { ...customer, note: '' }, pay_phone: '0722111222' } })).code, 400);
+  assert.strictEqual((await run(merch, { body: { items: [], customer, pay_phone: '0722111222' } })).code, 400);
+});
