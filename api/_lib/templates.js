@@ -82,4 +82,33 @@ function ticketOrgEmail(t, order) {
 function alertEmail(subject, lines) {
   return { to: process.env.ORG_NOTIFY_EMAIL || process.env.GMAIL_USER, subject: '[Soul Talk] ' + subject, html: layout(esc(subject), '<p style="font-size:14px;line-height:1.6">' + lines.map(esc).join('<br>') + '</p>'), text: subject + '\n' + lines.join('\n') };
 }
-module.exports = { confirmationEmail, orgEmail, ticketEmail, ticketOrgEmail, alertEmail, esc };
+
+function donationEmail(o, ref) {
+  const name = (o.attendee && o.attendee.name) || '';
+  const first = esc(name.split(' ')[0]);
+  const html = layout('Thank you for your donation 💖',
+    '<p style="font-size:15px;line-height:1.6">Hi' + (first ? ' ' + first : '') + ', thank you for supporting Soul Talk. Your gift helps fund free community seats, safe-space materials and mental health outreach.</p>' +
+    kv([['Reference', ref], ['Amount', kes(o.amount)], ['M-Pesa receipt', o.mpesa_receipt]]));
+  return { to: o.attendee.email, subject: 'Thank you for your donation to Soul Talk', html, text: 'Thank you for your donation of ' + kes(o.amount) + '. Reference ' + ref + '. M-Pesa receipt ' + (o.mpesa_receipt || '') };
+}
+function donationOrgEmail(o, ref) {
+  const a = o.attendee || {};
+  return { to: process.env.ORG_NOTIFY_EMAIL || process.env.GMAIL_USER, subject: '[Soul Talk] New donation ' + kes(o.amount) + (a.name ? ' from ' + oneLine(a.name) : ''),
+    html: layout('New donation', kv([['Reference', ref], ['Amount', kes(o.amount)], ['M-Pesa receipt', o.mpesa_receipt], ['Name', a.name], ['Email', a.email], ['Phone paid from', o.pay_phone]])),
+    text: 'New donation ' + kes(o.amount) + ' ' + ref, replyTo: a.email || undefined };
+}
+function itemRows(items) { return items.map((i) => [i.qty + '× ' + i.name + (i.size ? ' (' + i.size + ')' : ''), kes(i.price * i.qty)]); }
+function merchEmail(o, ref) {
+  const c = o.attendee || {};
+  const html = layout('Your order is confirmed 🛍️',
+    '<p style="font-size:15px;line-height:1.6">Hi ' + esc((c.name || '').split(' ')[0]) + ', thank you for your order! We will contact you on WhatsApp or by phone to arrange delivery or pickup.</p>' +
+    kv([['Order', ref], ...itemRows(o.items), ['Total paid', kes(o.amount)], ['Delivery', c.note], ['M-Pesa receipt', o.mpesa_receipt]]));
+  return { to: c.email, subject: 'Your Soul Talk order ' + ref, html, text: 'Order ' + ref + ' confirmed. Total ' + kes(o.amount) };
+}
+function merchOrgEmail(o, ref) {
+  const c = o.attendee || {};
+  return { to: process.env.ORG_NOTIFY_EMAIL || process.env.GMAIL_USER, subject: '[Soul Talk] New merch order ' + ref + ': ' + oneLine(c.name || ''),
+    html: layout('New merchandise order', kv([['Order', ref], ...itemRows(o.items), ['Total', kes(o.amount)], ['M-Pesa receipt', o.mpesa_receipt], ['Name', c.name], ['Email', c.email], ['Phone', c.phone], ['Delivery', c.note]])),
+    text: 'New merch order ' + ref + ' ' + kes(o.amount), replyTo: c.email };
+}
+module.exports = { confirmationEmail, orgEmail, ticketEmail, ticketOrgEmail, alertEmail, donationEmail, donationOrgEmail, merchEmail, merchOrgEmail, esc };
