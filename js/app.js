@@ -1053,9 +1053,9 @@ function route() {
     if (t) pass(t);
     return;
   }
-  const pm = h.match(/^post-(\d)$/),
+  const pm = h.match(/^post-(\d+)$/),
     p = pm ? "blog" : P[h] ? h : "home";
-  $("#app").innerHTML = pm ? post(+pm[1]) : P[p]();
+  $("#app").innerHTML = pm && ART[+pm[1]] ? post(+pm[1]) : P[p]();
   drawNav(p);
   scrollTo(0, 0);
   if (p == "blog" && !pm) bf("All Articles", $("#app .btn"));
@@ -1458,10 +1458,29 @@ function post(i) {
     ) +
     S(
       0,
-      `<h2 class="text-2xl sm:text-3xl">More to read</h2><div class="grid md:grid-cols-3 gap-5 mt-6">${o.map(([x, j]) => `<article class="card p-4 cursor-pointer" onclick="location.hash='post-${j}'"><div class="zm rounded-2xl h-36">${ph("b" + j, x[0])}</div><span class="pill mt-4">${x[0]}</span><h3 class="text-base mt-2 leading-snug">${x[1]}</h3><p class="text-sm font-bold mt-3" style="color:var(--pk)">Read article →</p></article>`).join("")}</div>`,
+      `<h2 class="text-2xl sm:text-3xl">More to read</h2><div class="grid md:grid-cols-3 gap-5 mt-6">${o.slice(0, 3).map(([x, j]) => `<article class="card p-4 cursor-pointer" onclick="location.hash='post-${j}'"><div class="zm rounded-2xl h-36">${ph("b" + j, x[0])}</div><span class="pill mt-4">${x[0]}</span><h3 class="text-base mt-2 leading-snug">${x[1]}</h3><p class="text-sm font-bold mt-3" style="color:var(--pk)">Read article →</p></article>`).join("")}</div>`,
     )
   );
 }
 addEventListener("hashchange", route);
+/* Articles managed on the admin page replace the built-in ones when available */
+const clean = (v) => String(v || "").replace(/[&<>"']/g, (c) => "&#" + c.charCodeAt(0) + ";");
+fetch("/api/admin")
+  .then((r) => r.json())
+  .then(({ posts }) => {
+    if (!posts || !posts.length) return;
+    ART.length = POSTS.length = 0;
+    posts.forEach((p, i) => {
+      const parts = clean(p.body).split(/\n\s*\n/);
+      ART.push([clean(p.category), clean(p.title), parts.filter((x) => !x.startsWith("## ")).join("\n\n")]);
+      POSTS.push({
+        read: Math.max(1, Math.round(p.body.split(/\s+/).length / 200)),
+        body: parts.map((x) => (x.startsWith("## ") ? ["h", x.slice(3)] : ["p", x])),
+      });
+      IMG["b" + i] = /^(https:\/\/|assets\/)/.test(p.image) ? clean(p.image) : undefined;
+    });
+    route();
+  })
+  .catch(() => {});
 badge();
 route();
