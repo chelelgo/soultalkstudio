@@ -117,7 +117,7 @@ const EV = [
   {
     id: 3,
     up: 1,
-    title: "Soul Talk Edition 03: Healing Out Loud",
+    title: "Soul Talk Edition 04: Healing Out Loud",
     date: "2027-02-12T15:00",
     venue: "Nairobi, Kenya",
     cap: 130,
@@ -127,15 +127,23 @@ const EV = [
   },
   {
     id: 2,
-    title: "Edition 02 — Suicide Prevention Among Us",
+    title: "Edition 03 — Suicide Prevention Among Us",
     date: "2026-10-03T14:00",
     venue: "Mamba Village, Nairobi",
     desc: "A deeply moving community gathering centred on open conversation, hope, solidarity and breaking the silence around suicide prevention.",
   },
   {
+    id: 4,
+    title: "Edition 02 — Soul Talk at Multimedia University",
+    date: "2026-05-25T09:00",
+    when: "25 – 29 May 2026",
+    venue: "Multimedia University of Kenya",
+    desc: "Soul Talk went to campus for five days of conversation and connection with students at Multimedia University of Kenya.",
+  },
+  {
     id: 1,
-    title: "Edition 01 — The Soul Talk Picnic",
-    date: "2026-09-18T14:00",
+    title: "Edition 01 — Soul Talk Potluck Picnic",
+    date: "2026-05-23T14:00",
     venue: "Uhuru Park, Nairobi",
     desc: "More than a picnic: a beautiful day of connection, conversations, laughter, and creating a space where everyone could simply be themselves.",
   },
@@ -314,18 +322,35 @@ const accHTML = () =>
     )
     .join("");
 const evCard = (e) =>
-  `<article class="card p-4 flex flex-col"><div class="zm rounded-2xl h-44">${ph("ev" + e.id, e.up ? "Edition 03 · Tickets open" : e.venue)}</div><div class="flex gap-2 mt-4"><span class="pill ${e.up ? "" : "k"}">${e.up ? "Upcoming" : "Past edition"}</span><span class="pill">${fmt(e.date)}</span></div><h3 class="text-lg mt-3 leading-snug">${e.title}</h3><p class="text-sm mut mt-1">📍 ${e.venue}</p><p class="text-sm mut mt-2 flex-1">${e.desc}</p><div class="flex gap-2 mt-4"><button class="btn bo flex-1" onclick="detail(${e.id})">${e.up ? "Event Details" : "View Recap"}</button>${e.up ? `<button class="btn bp flex-1" onclick="checkout(${e.id})">Get Tickets</button>` : ""}</div></article>`;
+  `<article class="card p-4 flex flex-col"><div class="zm rounded-2xl h-44">${ph("ev" + e.id, e.up ? "Edition 04 · Tickets open" : e.venue)}</div><div class="flex gap-2 mt-4"><span class="pill ${e.up ? "" : "k"}">${e.up ? "Upcoming" : "Past edition"}</span><span class="pill">${e.when || fmt(e.date)}</span></div><h3 class="text-lg mt-3 leading-snug">${e.title}</h3><p class="text-sm mut mt-1">📍 ${e.venue}</p><p class="text-sm mut mt-2 flex-1">${e.desc}</p><div class="flex gap-2 mt-4"><button class="btn bo flex-1" onclick="detail(${e.id})">${e.up ? "Event Details" : "View Recap"}</button>${e.up ? `<button class="btn bp flex-1" onclick="checkout(${e.id})">Get Tickets</button>` : ""}</div>${e.up ? `<a class="btn bo w-full mt-2" href="${polepole(e.title)}" target="_blank" rel="noopener">Lipa Polepole</a>` : ""}</article>`;
 /* pages */
 
 /* Home page sections that link to the other pages */
+const polepole = (title) =>
+  "https://wa.me/254748432360?text=" +
+  encodeURIComponent("Hi Soul Talk, I would like to pay for " + title + " through Lipa Polepole.");
+function homeBlog() {
+  return S(
+    0,
+    `<div class="flex flex-wrap items-end justify-between gap-4"><div>${T("From the blog", "Stories, recaps and mental health conversations.")}</div><a href="#blog" class="btn bo">All articles</a></div><div class="grid md:grid-cols-3 gap-5 mt-8">${ART.slice(
+      0,
+      3,
+    )
+      .map(
+        (a, i) =>
+          `<a href="#post-${i}" class="card p-4 block"><div class="rounded-2xl overflow-hidden zm h-44">${ph("b" + i, a[1])}</div><span class="pill mt-4">${a[0]}</span><h3 class="text-lg mt-3 leading-snug">${a[1]}</h3><p class="text-sm font-bold mt-3" style="color:var(--pk)">Read more →</p></a>`,
+      )
+      .join("")}</div>`,
+  );
+}
 function homeAbout() {
-  return `<section class="py-16 sm:py-20" style="background:#FAFAFA"><div class="wrap grid lg:grid-cols-2 gap-10 items-center"><div class="rounded-3xl overflow-hidden zm h-72 sm:h-96">${ph("about", "Soul Talk community")}</div><div><span class="pill">About us</span><h2 class="text-3xl sm:text-5xl mt-4">Why Soul Talk exists</h2><p class="mut mt-4 text-lg">Mental health stigma keeps too many Kenyans silent. Soul Talk breaks it with warmth, peer connection and real-life community, not sterile clinical settings.</p><div class="flex flex-wrap gap-3 mt-7"><a href="#about" class="btn bp">Read our story</a><a href="#programs" class="btn bo">Our programs</a></div></div></div></section>`;
+  return `<section class="py-16 sm:py-20" style="background:#FAFAFA"><div class="wrap grid lg:grid-cols-2 gap-10 items-center"><div class="rounded-3xl overflow-hidden zm h-72 sm:h-96">${ph("about", "Soul Talk community")}</div><div><span class="pill">About us</span><h2 class="text-3xl sm:text-5xl mt-4">Why Soul Talk exists</h2><p class="mut mt-4 text-lg">Soul Talk began with a simple belief: people open up when they don’t have to pretend. From potluck picnics to campus gatherings, we meet in real places, share honestly and listen without judging. You don’t need the right words or a polished story. Come as you are.</p><div class="flex flex-wrap gap-3 mt-7"><a href="#about" class="btn bp">Read our story</a><a href="#programs" class="btn bo">Our programs</a></div></div></div></section>`;
 }
 function homeInvolved() {
   return S(
     1,
     T("Get involved", "Help us keep safe spaces open to everyone.", 1) +
-      `<div class="grid md:grid-cols-2 gap-5 mt-8"><div class="dk p-7"><div class="text-3xl">🤝</div><h3 class="text-2xl mt-4">Sponsor an event</h3><p class="mut mt-2">Put your brand behind real conversations and help fund free community seats.</p><a href="#sponsor" class="btn bp mt-6">Sponsor an Event</a></div><div class="dk p-7"><div class="text-3xl">💖</div><h3 class="text-2xl mt-4">Donate</h3><p class="mut mt-2">Every gift funds free seats, safe-space materials and mental health outreach.</p><a href="#donate" class="btn bw mt-6">Donate</a></div></div>`,
+      `<div class="grid md:grid-cols-2 gap-5 mt-8"><div class="dk p-7"><div class="rounded-2xl overflow-hidden h-44">${ph("g21", "Soul Talk gathering")}</div><h3 class="text-2xl mt-4">Sponsor an event</h3><p class="mut mt-2">Put your brand behind real conversations and help fund free community seats.</p><a href="#sponsor" class="btn bp mt-6">Sponsor an Event</a></div><div class="dk p-7"><div class="rounded-2xl overflow-hidden h-44">${ph("g12", "Soul Talk community")}</div><h3 class="text-2xl mt-4">Donate</h3><p class="mut mt-2">Every gift funds free seats, safe-space materials and mental health outreach.</p><a href="#donate" class="btn bw mt-6">Donate</a></div></div>`,
   );
 }
 function homeMerch() {
@@ -353,7 +378,7 @@ const P = {
     S(
       1,
       `<div class="grid sm:grid-cols-3 gap-6 text-center">${[
-        ["2+", "Milestone Editions in Nairobi"],
+        ["3+", "Milestone Editions in Nairobi"],
         ["Safe", "Peer-Led Spaces"],
         ["100%", "Judgment-Free Community"],
       ]
@@ -367,10 +392,11 @@ const P = {
     S(
       0,
       T("Editions", "Recaps from where we’ve been, and where we’re headed.") +
-        `<div class="grid md:grid-cols-3 gap-5 mt-8">${EV.map(evCard).join("")}</div>`,
+        `<div class="grid md:grid-cols-2 lg:grid-cols-4 gap-5 mt-8">${EV.map(evCard).join("")}</div>`,
     ) +
     homeInvolved() +
     homeMerch() +
+    homeBlog() +
     S(
       1,
       `<div class="grid lg:grid-cols-2 gap-10"><div>${T("Community agreements", "So you feel safe before you arrive.", 1)}<div class="grid gap-3 mt-6">${accHTML()}</div></div><div>${T("Voices", "", 1)}<div class="grid gap-4 mt-6">${["“I said ‘I’m not okay’ out loud and nobody flinched.” — Brian", "“I came for the picnic. I stayed for the people.” — Wanjiru", "“Soul Arena made me feel less alone.” — Anonymous"].map((q) => `<div class="dk p-5 text-sm">${q}</div>`).join("")}</div></div></div>`,
@@ -545,7 +571,7 @@ const ART = [
   [
     "Event Recaps",
     "More Than a Picnic: Reflecting on Our First Gathering at Uhuru Park",
-    "On 18 September we laid blankets on the grass at Uhuru Park and simply talked. It was more than a picnic: a day of connection, laughter and a space where everyone could be themselves.\n\nThat first circle proved the idea: people open up when they feel safe, and safety is built with small, kind choices.",
+    "On 23 May we laid blankets on the grass at Uhuru Park and simply talked. It was more than a picnic: a day of connection, laughter and a space where everyone could be themselves.\n\nThat first circle proved the idea: people open up when they feel safe, and safety is built with small, kind choices.",
   ],
   [
     "Mental Health",
@@ -595,12 +621,12 @@ function detail(id) {
         `<p class="mut mt-4">${e.desc}</p><p class="text-sm mt-3"><b>${left(e)}</b> of ${e.cap} spots left</p><div class="grid gap-2 mt-4 text-sm">${["3:30 PM Doors & welcome", "4:00 PM Opening circle", "5:00 PM Soul Arena", "6:30 PM Networking & refreshments"].map((s) => `<div class="rounded-xl bg-neutral-100 px-3 py-2">${s}</div>`).join("")}</div><p class="text-xs mut mt-3">Schedule shown is a draft.</p><button class="btn bp w-full mt-5" onclick="checkout(3)">Get Tickets</button>`,
     );
   modal(
-    hd(e.title, fmt(e.date) + " · " + e.venue) +
+    hd(e.title, (e.when || fmt(e.date)) + " · " + e.venue) +
       `<p class="mut mt-4">${e.desc}</p>` +
       (id == 2
         ? `<h4 class="font-bold mt-5">Activities of the day</h4><div class="flex flex-wrap gap-2 mt-2">${ACT.map((a) => `<span class="pill ${a[1] == "Soul Arena" ? "" : "k"}">${a[0]} ${a[1]}</span>`).join("")}</div><div class="dark rounded-2xl mt-4 overflow-hidden grid grid-cols-2"><div class="h-40">${ph("arena", "Soul Arena")}</div><div class="p-4"><div class="text-xs font-bold tracking-widest" style="color:var(--pk)">SPOTLIGHT</div><div class="text-lg font-bold">🎤 Soul Arena</div><p class="text-sm mut">The open-mic, deep-conversation heart of the day.</p></div></div>`
         : "") +
-      `<h4 class="font-bold mt-5">Gallery</h4><div class="grid grid-cols-3 gap-2 mt-2">${Array.from(
+      (IMG["g" + id + "0"] ? `<h4 class="font-bold mt-5">Gallery</h4><div class="grid grid-cols-3 gap-2 mt-2">${Array.from(
         { length: 12 },
         () => ["📸", ""],
       )
@@ -608,7 +634,7 @@ function detail(id) {
         .map((a, i) => `<div class="rounded-xl overflow-hidden h-24">${ph("g" + id + i, a[0] + " " + a[1])}</div>`)
         .join(
           "",
-        )}</div>${id == 2 ? `<a class="btn bk w-full mt-4" href="${ALBUM}" target="_blank" rel="noopener">View full photo album ↗</a>` : ""}`,
+        )}</div>${id == 2 ? `<a class="btn bk w-full mt-4" href="${ALBUM}" target="_blank" rel="noopener">View full photo album ↗</a>` : ""}` : ""),
   );
 }
 function prog(i) {
@@ -803,7 +829,7 @@ function drawCo() {
       )
       .join(
         "",
-      )}</div><div class="flex justify-between font-bold mt-4"><span>Total</span><span>${KES(cT()) || "KES 0"}</span></div><p class="err mt-1">${co.er.q || ""}</p><button class="btn bp w-full mt-3" onclick="c2()">Continue</button>`;
+      )}</div><div class="flex justify-between font-bold mt-4"><span>Total</span><span>${KES(cT()) || "KES 0"}</span></div><p class="err mt-1">${co.er.q || ""}</p><button class="btn bp w-full mt-3" onclick="c2()">Continue</button><a class="btn bo w-full mt-2" href="${polepole(e.title)}" target="_blank" rel="noopener">Lipa Polepole: pay slowly</a><p class="text-xs mut mt-1 text-center">We’ll agree your instalments with you on WhatsApp.</p>`;
   if (co.step == 2) {
     const f = co.f,
       x = co.er;
@@ -1052,11 +1078,7 @@ function joinM() {
     "member",
   );
 }
-function legal(k) {
-  const T = {
-    privacy: [
-      "Privacy Policy",
-      "export const PRIVACY_POLICY = {
+const PRIVACY_POLICY = {
   effectiveDate: "December 27, 2026",
   lastUpdated: "December 27, 2026",
   website: "https://soultalkstudio.com",
@@ -1219,7 +1241,13 @@ function legal(k) {
     },
   ],
 };
-`;",
+function legal(k) {
+  const T = {
+    privacy: [
+      "Privacy Policy",
+      PRIVACY_POLICY.sections
+        .map((x) => `<b class="block mt-4">${x.heading}</b>` + [x.paragraphs, x.bullets, x.items, x.list, x.closing].flat().filter(Boolean).map((t) => `<span class="block mt-2">${t}</span>`).join(""))
+        .join(""),
     ],
     terms: [
       "Terms of Service",
@@ -1266,7 +1294,7 @@ const POSTS = [
     body: [
       [
         "p",
-        "On Saturday 3 October, Soul Talk gathered at Mamba Village in Nairobi for our second edition, Suicide Prevention Among Us. It was a day built around one simple idea: the people closest to us are often the first to notice when something is wrong, and the first who can help.",
+        "On Saturday 3 October, Soul Talk gathered at Mamba Village in Nairobi for our third edition, Suicide Prevention Among Us. It was a day built around one simple idea: the people closest to us are often the first to notice when something is wrong, and the first who can help.",
       ],
       ["h", "A day designed for connection"],
       [
@@ -1289,7 +1317,7 @@ const POSTS = [
       ],
     ],
     cta: [
-      "Be there for Edition 03",
+      "Be there for Edition 04",
       "Healing Out Loud is next. Come as you are, and bring someone you care about.",
       "Get Tickets",
       "checkout(3)",
@@ -1300,7 +1328,7 @@ const POSTS = [
     body: [
       [
         "p",
-        "Our very first gathering was a picnic at Uhuru Park on 18 September. It was more than a picnic: a beautiful day of connection, conversations, laughter, and creating a space where everyone could simply be themselves.",
+        "Our very first gathering was a picnic at Uhuru Park on 23 May. It was more than a picnic: a beautiful day of connection, conversations, laughter, and creating a space where everyone could simply be themselves.",
       ],
       ["h", "Why a picnic?"],
       [
@@ -1320,7 +1348,7 @@ const POSTS = [
     ],
     cta: [
       "Join the next gathering",
-      "Every edition starts with one decision to show up. Reserve your seat for Edition 03.",
+      "Every edition starts with one decision to show up. Reserve your seat for Edition 04.",
       "Get Tickets",
       "checkout(3)",
     ],
