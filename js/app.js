@@ -118,7 +118,7 @@ const EV = [
     id: 3,
     up: 1,
     title: "Soul Talk Edition 03: Healing Out Loud",
-    date: "2026-12-12T15:00",
+    date: "2027-02-12T15:00",
     venue: "Nairobi, Kenya",
     cap: 130,
     booked: 31,
