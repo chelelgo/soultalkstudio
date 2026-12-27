@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex">
+<title>Soul Talk Admin</title><script src="https://cdn.tailwindcss.com/3.4.17"></script><link rel="stylesheet" href="css/styles.css"></head>
+<body><main class="wrap py-8">
+<h1 class="text-3xl">Soul Talk Admin</h1>
+<form id="login" class="max-w-sm grid gap-3 mt-6"><input id="pw" type="password" class="inp" placeholder="Admin password" autocomplete="current-password"><button class="btn bp">Sign in</button></form>
+<p id="msg" class="err mt-2" style="font-size:.9rem"></p>
+<div id="panel" class="hidden"><div id="tabs" class="flex flex-wrap gap-2 mt-5"></div><div id="view" class="mt-5"></div></div>
+</main>
+<script>
+const $ = (s) => document.querySelector(s);
+const esc = (v) => String(v ?? "").replace(/[&<>"']/g, (c) => "&#" + c.charCodeAt(0) + ";");
+let pw = "", D, tab = "Blog", rows = [];
+const form = (t) => () => D.forms.filter((f) => f.form_type === t).map((f) => ({ date: f.created_at, name: f.name, email: f.email, phone: f.phone, ...f.details }));
+const order = (k) => () => D.orders.filter((o) => o.kind === k).map((o) => ({ date: o.created_at, status: o.status, amount: o.amount, items: JSON.stringify(o.items), ...o.attendee, pay_phone: o.pay_phone, receipt: o.mpesa_receipt }));
+const TABS = {
+  Blog: null,
+  Tickets: () => D.tickets.map((t) => ({ date: t.created_at, ticket: t.id, event: t.event_title, name: t.attendee_name, email: t.attendee_email, phone: t.attendee_phone, type: t.tier, qty: t.qty, amount: t.amount })),
+  "Ticket orders": order("tickets"), Merchandise: order("merch"), Donations: order("donation"),
+  Members: form("member"), Programs: form("program"), Sponsors: form("sponsor"), Contact: form("contact"), Newsletter: form("newsletter"),
+};
+async function api(body) {
+  const r = await fetch("/api/admin", { method: "POST", headers: { "Content-Type": "application/json", "x-admin-password": pw }, body: JSON.stringify(body) });
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(j.error || "Request failed");
+  return j;
+}
+async function load() {
+  D = await api({ action: "data" });
+  $("#login").classList.add("hidden"); $("#panel").classList.remove("hidden");
+  draw();
+}
+function draw() {
+  $("#msg").textContent = "";
+  $("#tabs").innerHTML = Object.keys(TABS).map((k) => `<button class="btn ${k === tab ? "bp" : "bo"}" onclick="tab='${k}';draw()">${k}</button>`).join("") + `<button class="btn bk" onclick="load()">Refresh</button><button class="btn bo" onclick="location.reload()">Sign out</button>`;
+  if (tab === "Blog") {
+    $("#view").innerHTML = `<button class="btn bk" onclick="edit()">New article</button>` + D.posts.map((p, i) => `<div class="card p-4 mt-3 flex justify-between gap-3 items-center"><div><b>${esc(p.title)}</b><p class="mut text-sm">${esc(p.category)} · ${p.published ? "Published" : "Hidden"}</p></div><button class="btn bo" onclick="edit(${i})">Edit</button></div>`).join("");
+    return;
+  }
+  rows = TABS[tab]();
+  const cols = [...new Set(rows.flatMap(Object.keys))];
+  $("#view").innerHTML = rows.length
+    ? `<p class="mb-3">${rows.length} records (latest 1,000 per table) <button class="btn bo ml-2" onclick="csv()">Download CSV</button></p><div class="overflow-x-auto"><table class="text-sm"><tr>${cols.map((c) => `<th class="text-left p-2 border-b">${esc(c)}</th>`).join("")}</tr>${rows.map((r) => `<tr>${cols.map((c) => `<td class="p-2 border-b align-top">${esc(c === "date" ? new Date(r[c]).toLocaleString("en-KE") : r[c])}</td>`).join("")}</tr>`).join("")}</table></div>`
+    : "<p class='mut'>Nothing here yet.</p>";
+}
+function edit(i) {
+  const p = D.posts[i] || { category: "Mental Health", published: true };
+  const inp = (n, l) => `<label>${l}<input name="${n}" class="inp" value="${esc(p[n])}"></label>`;
+  $("#view").innerHTML = `<form id="ed" class="grid gap-3 max-w-2xl">${inp("title", "Title")}${inp("category", "Category (Event Recaps, Mental Health, Peer Stories)")}${inp("image", "Image link (https://…) or a path such as assets/images/photo.jpg")}<label>Article (blank line between paragraphs, start a heading with ##)<textarea name="body" class="inp" rows="16">${esc(p.body)}</textarea></label><label><input type="checkbox" name="published" ${p.published ? "checked" : ""}> Published (untick to hide)</label><div class="flex gap-2"><button class="btn bp">Save</button><button type="button" class="btn bo" onclick="draw()">Cancel</button></div></form>`;
+  $("#ed").onsubmit = async (e) => {
+    e.preventDefault();
+    const post = Object.fromEntries(new FormData(e.target));
+    post.published = !!post.published;
+    try { await api({ action: "save", id: p.id, post }); await load(); } catch (x) { $("#msg").textContent = x.message; }
+  };
+}
+function csv() {
+  const cols = [...new Set(rows.flatMap(Object.keys))];
+  const cell = (v) => { let s = String(v ?? ""); if (/^[=+\-@]/.test(s)) s = "'" + s; return '"' + s.replace(/"/g, '""') + '"'; };
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([[cols, ...rows.map((r) => cols.map((c) => r[c]))].map((l) => l.map(cell).join(",")).join("\n")], { type: "text/csv" }));
+  a.download = tab + ".csv"; a.click();
+}
+$("#login").onsubmit = async (e) => { e.preventDefault(); pw = $("#pw").value; try { await load(); } catch (x) { $("#msg").textContent = x.message; } };
+</script></body></html>
